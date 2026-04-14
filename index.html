@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tic-Tac-Toe с заданиями</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: #fff0f5;
+    margin: 0;
+    padding: 0;
+  }
+
+  .board {
+    display: grid;
+    grid-template-columns: repeat(3, 120px);
+    grid-template-rows: repeat(3, 120px);
+    gap: 10px;
+    margin-top: 20px;
+  }
+
+  .cell {
+    width: 120px;
+    height: 120px;
+    background: #ffffff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    border-radius: 12px;
+    transition: 0.2s;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+  }
+
+  .cell:hover {
+    transform: scale(1.05);
+    background: #C8FACC;
+  }
+
+  .mark {
+    width: 100px;
+    height: 100px;
+  }
+
+  .message {
+    margin-top: 20px;
+    font-size: 24px;
+    font-weight: bold;
+    color: #ff3388;
+  }
+
+  #resetBtn {
+    margin-top: 20px;
+    padding: 12px 24px;
+    font-size: 18px;
+    border-radius: 25px;
+    border: none;
+    background: linear-gradient(135deg, #ff77aa, #ff5599);
+    color: white;
+    cursor: pointer;
+  }
+
+  #taskPopup {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: white;
+    padding: 20px 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    text-align: center;
+  }
+
+  #taskBtn {
+    margin-top: 15px;
+    padding: 8px 16px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #B7F7C1, #7CFC00);
+    color: white;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="board" id="board"></div>
+<div class="message" id="message"></div>
+<button id="resetBtn">Start Again</button>
+
+<div id="taskPopup">
+  <div id="taskText"></div>
+  <button id="taskBtn">OK</button>
+</div>
+
+<script>
+const board = document.getElementById('board');
+const message = document.getElementById('message');
+const resetBtn = document.getElementById('resetBtn');
+const taskPopup = document.getElementById('taskPopup');
+const taskText = document.getElementById('taskText');
+const taskBtn = document.getElementById('taskBtn');
+
+const players = {
+  X: { name: 'Player X', img: "https://i.ibb.co/m5LQcX3N/50.png" },
+  O: { name: 'Player O', img: "https://i.ibb.co/XrNrGjDJ/49.png" }
+};
+
+const tasks = [
+  "egg",
+  "button",
+  "cross",
+  "church",
+  "lamb",
+  "candle",
+  "bunny",
+  "easter",
+  "tulip"
+];
+
+let currentPlayer = 'X';
+let gameActive = true;
+const cells = Array(9).fill('');
+let selectedCell = null;
+let selectedIndex = null;
+
+for (let i = 0; i < 9; i++) {
+  const cell = document.createElement('div');
+  cell.className = 'cell';
+  cell.dataset.index = i;
+  cell.addEventListener('click', handleClick);
+  board.appendChild(cell);
+}
+
+function handleClick(e) {
+  const cell = e.currentTarget;
+  const index = parseInt(cell.dataset.index);
+
+  if (!gameActive || cells[index]) return;
+
+  selectedCell = cell;
+  selectedIndex = index;
+
+  taskText.textContent = tasks[index];
+  taskPopup.style.display = 'block';
+}
+
+taskBtn.addEventListener('click', () => {
+  taskPopup.style.display = 'none';
+
+  if (!selectedCell) return;
+
+  cells[selectedIndex] = currentPlayer;
+  const img = document.createElement('img');
+  img.className = 'mark';
+  img.src = players[currentPlayer].img;
+  selectedCell.appendChild(img);
+
+  if (checkWin()) {
+    message.textContent = currentPlayer + " wins!";
+    gameActive = false;
+  } else if (cells.every(cell => cell)) {
+    message.textContent = "Draw!";
+    gameActive = false;
+  } else {
+    currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+  }
+
+  selectedCell = null;
+});
+
+function checkWin() {
+  const combos = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+  ];
+  return combos.some(c =>
+    c.every(i => cells[i] === currentPlayer)
+  );
+}
+
+resetBtn.addEventListener('click', () => {
+  cells.fill('');
+  document.querySelectorAll('.cell').forEach(c => c.innerHTML = '');
+  message.textContent = '';
+  currentPlayer = 'X';
+  gameActive = true;
+});
+</script>
+
+</body>
+</html>
